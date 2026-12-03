@@ -8,13 +8,20 @@ namespace ToDoManager1
 {
     internal class TodoService
     {
-        private readonly List<TodoItem> todos = new List<TodoItem>();
-        private int nextId = 1;
+        //private readonly List<TodoItem> todos = new List<TodoItem>();
+        //private int nextId = 1;
 
-        private TodoStorage storage;
-        public List<TodoItem> GetAll()
+        private readonly TodoStorage storage;
+        private readonly FileStorage fileStorage;
+
+        public TodoService(FileStorage file)
         {
-            return todos;
+            fileStorage = file;
+            this.storage = fileStorage.Load();
+        }
+        public IReadOnlyList<TodoItem> GetAll()
+        {
+            return storage.Todos;
         }
         public TodoItem FindById(int id)
         {
@@ -32,6 +39,8 @@ namespace ToDoManager1
             TodoItem todoItem = new TodoItem(storage.NextId, title, description, dueDate);
             storage.Todos.Add(todoItem);
             storage.NextId++;
+
+            fileStorage.Save(storage);
         }
         public void Completed(int id)
         {
@@ -42,6 +51,9 @@ namespace ToDoManager1
                 throw new ArgumentException("Няма задача с такова ID.");
             }
             todo.Completed();
+
+            fileStorage.Save(storage);
+
         }
         public void Deleted(int id)
         {
@@ -49,7 +61,9 @@ namespace ToDoManager1
 
             if (todo == null) throw new ArgumentException("Няма задача с такова ID.");
 
-            todos.Remove(todo);
+            storage.Todos.Remove(todo);
+            fileStorage.Save(storage);
+
         }
     }
 }

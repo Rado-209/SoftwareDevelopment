@@ -6,8 +6,9 @@
         //static TodoService service = new TodoService();
         static void Main(string[] args)
         {
-            TodoStorage storage = new TodoStorage();
-            TodoService service = new TodoService();
+            //TodoStorage storage = new TodoStorage();
+            FileStorage fileStorage = new FileStorage("todos.json");
+            TodoService service = new TodoService(fileStorage);
 
             while (true)
             {

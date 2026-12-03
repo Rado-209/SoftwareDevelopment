@@ -7,70 +7,143 @@ using System.Threading.Tasks;
 
 namespace SoftwareDevelopment
 {
-    public class TodoItem()
+    internal class TodoItem()
     {
-        public int Id { get; set; }
-        public string Name { get; set; }
-        public string Description { get; set; }
-        public DateTime EndDate { get; set; }
-         
-        public TodoItem() { }
-        public TodoItem(int id, string name, string description, DateTime endDate)
-        {
-            Id = id;
-            Name = name;
-            Description = description;
-            EndDate = endDate;
-        }
-    }
-
-    internal class Program
-    {
-        private static List<TodoItem> Problems { get; set; } = new List<TodoItem>();
+        private readonly static List<TodoItem> tasks = new List<TodoItem>();
         private static int nextId = 1;
 
         static void Main(string[] args)
         {
-
-
             while (true)
             {
+                Console.Clear();
                 Console.WriteLine();
+                Console.WriteLine("======= TODO MANAGER ========");
                 Console.WriteLine("1. Добави задача");
                 Console.WriteLine("2. Покажи задачи");
-                Console.WriteLine("3. Маркирай задача като готова");
+                Console.WriteLine("3. Маркирай задача като изпълнена");
                 Console.WriteLine("4. Изтрий задача");
-                Console.WriteLine("5. Изход");
+                Console.WriteLine("x. Изход");
+
                 Console.WriteLine();
+                Console.Write("Избор: ");
+                string choice = Console.ReadLine();
+                try
+                {
+                    switch (choice)
+                    {
+                        case "1": { AddTodo(); break; }
+                        case "2": { ListAllTodos(); break; }
+                        case "3": { CompleteTodo(); break; }
+                        case "4": { DeleteTodo(); break; }
+                        case "x": { Console.WriteLine("Край на програмата"); Console.ReadLine(); return; }
+                        default: { Console.WriteLine("Невалиден избор."); break; }
+                    }
+                }
+                catch (ArgumentOutOfRangeException ex)
+                {
+                    Console.WriteLine(ex.Message);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    Console.WriteLine(ex.Message);
 
-                int choice = int.Parse(Console.ReadLine());
+                }
+                catch (ArgumentException ex)
+                {
+                    Console.WriteLine(ex.Message);
+                }
+                Console.ReadLine();
+            }
+        }
 
-                if (choice == 1)
+        private static void DeleteTodo()
+        {
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("=====  Изтрий задача =======\n");
+            ListAllTodos();
+
+            Console.Write("Избери Id: ");
+            int id;
+            while (!int.TryParse(Console.ReadLine(), out id))
+            {
+                Console.WriteLine("Невалидно id.");
+                Console.Write("Избери Id: ");
+            }
+
+            TodoItem deleteTask = FindById(id);
+
+            tasks.Remove(deleteTask);
+            Console.WriteLine("Задачата е изтрита.");
+
+        }
+
+        private static void CompleteTodo()
+        {
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("=====  Маркирай задача като завършена =======\n");
+            ListAllTodos();
+
+            Console.Write("Избери Id: ");
+            int id;
+            while (!int.TryParse(Console.ReadLine(), out id))
+            {
+                Console.WriteLine("Невалидно id.");
+                Console.Write("Избери Id: ");
+            }
+
+            TodoItem completedTask = FindById(id);
+            completedTask.Completed();
+            Console.WriteLine("Задачата е завършена.");
+
+
+        }
+
+        private static void ListAllTodos()
+        {
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("===== Всички задачи  =======");
+
+            if (tasks.Count == 0)
+            {
+                Console.WriteLine("Няма въведени задачи");
+            }
+            else
+            {
+                foreach (TodoItem todoItem in tasks)
                 {
-                    AddProblem();
-                }
-                else if (choice == 2)
-                {
-                    ShowProb();
-                }
-                else if (choice == 3)
-                {
-                    isComplete();
-                }
-                else if (choice == 4)
-                {
-                    DeleteProb();
-                }
-                else if (choice == 5)
-                {
-                    ExitProgram();
+                    Console.WriteLine($"{todoItem}");
                 }
             }
         }
-        static void AddProblem()
+
+        static TodoItem FindById(int id)
+        {
+            TodoItem targetTodo = null;
+            foreach (TodoItem todoItem in tasks)
+            {
+                if (todoItem.Id == id)
+                {
+                    targetTodo = todoItem;
+                    break;
+                }
+
+            }
+            if (targetTodo == null)
+                throw new ArgumentException("Няма задача с такова ID");
+
+            return targetTodo;
+        }
+
+        private static void AddTodo()
         {
             Console.Clear();
+            Console.WriteLine();
             Console.WriteLine("=====  Добавяне на задача =======");
+
             Console.Write("Заглавие:");
             string title = Console.ReadLine();
 
@@ -78,94 +151,19 @@ namespace SoftwareDevelopment
             string description = Console.ReadLine();
 
             Console.Write("Краен срок:");
-            DateTime dueDate = DateTime.Parse(Console.ReadLine());
+            DateTime dueDate;
+            while (!DateTime.TryParse(Console.ReadLine(), out dueDate))
+            {
+                Console.WriteLine("Невалидна дата.Въведи отово!");
+                Console.Write("Краен срок: ");
+            }
 
-            //TodoItem todoItem = new TodoItem(nextId, title, description, dueDate);
-
-           // Problems.Add(todoItem);
+            TodoItem todoItem = new TodoItem(nextId, title, description, dueDate);
+            tasks.Add(todoItem);
             nextId++;
             Console.WriteLine("Задачата е добавена.");
-        }
-        static void ExitProgram()
-        {
-            Console.WriteLine("Довиждане!");
-            Environment.Exit(0);
-        }
-        static void ShowProb()
-        {
-            if (Problems == null)
-            {
-                Console.WriteLine("няма задачи");
-                return;
-            }
-            foreach (TodoItem todoitem in Problems)
-            {
-                Console.WriteLine($"Име: {todoitem.Name}, Описание: {todoitem.Description}, Краен срок: {todoitem.EndDate} дни");
-            }
 
         }
-        static void isComplete()
-        {
-            if (Problems.Count == 0)
-            {
-                Console.WriteLine("Няма задачи.");
-                return;
-            }
-
-            Console.WriteLine("Изберете задачата:");
-
-            for (int i = 0; i < Problems.Count; i++)
-            {
-                Console.WriteLine($"{i + 1}. {Problems[i].Name}");
-            }
-
-            int choice = int.Parse(Console.ReadLine());
-
-            if (choice < 1 || choice > Problems.Count)
-            {
-                Console.WriteLine("Невалиден избор.");
-                return;
-            }
-
-            TodoItem completedProblem = Problems[choice - 1];
-
-            Problems.RemoveAt(choice - 1);
-
-            Console.WriteLine($"Задачата '{completedProblem.Name}' е решена!");
-        }
-
-        static void DeleteProb()
-        {
-
-            if (Problems.Count == 0)
-            {
-                Console.WriteLine("Няма задачи.");
-                return;
-            }
-
-            Console.WriteLine("Изберете задачата:");
-
-            for (int i = 0; i < Problems.Count; i++)
-            {
-                Console.WriteLine($"{i + 1}. {Problems[i].Name}");
-            }
-
-            int choice = int.Parse(Console.ReadLine());
-
-            if (choice < 1 || choice > Problems.Count)
-            {
-                Console.WriteLine("Невалиден избор.");
-                return;
-            }
-
-            TodoItem DeletedProblem = Problems[choice - 1];
-
-            Problems.RemoveAt(choice - 1);
-
-            Console.WriteLine($"Задачата '{DeletedProblem.Name}' е изтрита!");
-
-        }
-
     }
 
 
