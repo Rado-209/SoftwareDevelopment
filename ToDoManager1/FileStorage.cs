@@ -9,7 +9,7 @@ using System.Reflection.Metadata.Ecma335;
 
 namespace ToDoManager1
 {
-    internal class FileStorage
+    public class FileStorage
     {
         private readonly string path;
 

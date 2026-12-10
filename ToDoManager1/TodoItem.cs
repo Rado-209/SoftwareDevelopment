@@ -37,8 +37,7 @@ namespace ToDoManager1
             }
             set
             {
-                if (value < DateTime.Today)
-                    throw new ArgumentException("Крайната дата не трябва да е в миналото");
+              
 
                 dueDate = value;
             }

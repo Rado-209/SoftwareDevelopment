@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ToDoManager1
 {
-    internal class TodoStorage
+    public class TodoStorage
     {
         public List<TodoItem> Todos { get; set; }
 

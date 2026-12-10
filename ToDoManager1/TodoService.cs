@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ToDoManager1
 {
-    internal class TodoService
+    public class TodoService
     {
         //private readonly List<TodoItem> todos = new List<TodoItem>();
         //private int nextId = 1;
